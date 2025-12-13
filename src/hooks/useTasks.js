@@ -262,8 +262,8 @@ export function useTasks() {
 export function useTaskStats() {
   const [stats, setStats] = useState({
     total: 0,
-    done: 0, // Changed from completed
-    todo: 0, // Changed from pending
+    completed: 0, // Match Statistics.jsx expectation
+    todo: 0,
     inProgress: 0,
     overdue: 0,
     dueToday: 0,
@@ -278,7 +278,11 @@ export function useTaskStats() {
       setLoading(true);
       setError(null);
       const taskStats = await getTaskStats();
-      setStats(taskStats);
+      // Map 'done' to 'completed' for consistency
+      setStats({
+        ...taskStats,
+        completed: taskStats.done
+      });
     } catch (err) {
       console.error('Error loading task stats:', err);
       setError('Gagal memuat statistik.');

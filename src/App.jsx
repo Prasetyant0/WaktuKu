@@ -4,6 +4,7 @@ import { TaskList, TaskForm } from './components/tasks';
 import { useTasks, useTaskStats } from './hooks/useTasks';
 import { useAlert } from './hooks/useAlert';
 import Alert from './components/ui/Alert';
+import Statistics from './pages/Statistics';
 import './index.css';
 
 function App() {
@@ -164,12 +165,7 @@ function App() {
         );
 
       case 'stats':
-        return (
-          <div>
-            <h2 className="text-2xl font-bold text-white mb-6">Statistik</h2>
-            {/* Stats content here */}
-          </div>
-        );
+        return <Statistics />;
 
       case 'dashboard':
       default:

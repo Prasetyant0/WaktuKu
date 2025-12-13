@@ -170,12 +170,28 @@ export function useTasks() {
       }
 
       const newStatus = currentTask.status === 'done' ? 'todo' : 'done';
-      const newProgress = newStatus === 'done' ? 100 : (currentTask.progress || 0);
-      updates = {
-        status: newStatus,
-        progress: newProgress,
-        ...(newStatus === 'done' ? { completedAt: new Date().toISOString() } : { completedAt: null })
-      };
+
+      // Simpan progress asli sebelum mark done, restore saat un-done
+      let newProgress;
+      if (newStatus === 'done') {
+        // Mark as done: simpan progress asli di field khusus, set progress jadi 100
+        newProgress = 100;
+        updates = {
+          status: newStatus,
+          progress: newProgress,
+          progressBeforeDone: currentTask.progress || 0, // Simpan progress asli
+          completedAt: new Date().toISOString()
+        };
+      } else {
+        // Un-done: restore progress asli dari field khusus
+        newProgress = currentTask.progressBeforeDone !== undefined ? currentTask.progressBeforeDone : 0;
+        updates = {
+          status: newStatus,
+          progress: newProgress,
+          progressBeforeDone: undefined, // Hapus field temporary
+          completedAt: null
+        };
+      }
 
       return prevTasks.map(task =>
         task.id === numericId ? { ...task, ...updates } : task
@@ -193,12 +209,25 @@ export function useTasks() {
         console.log('✅ Found task in database:', currentTask.title);
 
         const newStatus = currentTask.status === 'done' ? 'todo' : 'done';
-        const newProgress = newStatus === 'done' ? 100 : (currentTask.progress || 0);
-        updates = {
-          status: newStatus,
-          progress: newProgress,
-          ...(newStatus === 'done' ? { completedAt: new Date().toISOString() } : { completedAt: null })
-        };
+
+        let newProgress;
+        if (newStatus === 'done') {
+          newProgress = 100;
+          updates = {
+            status: newStatus,
+            progress: newProgress,
+            progressBeforeDone: currentTask.progress || 0,
+            completedAt: new Date().toISOString()
+          };
+        } else {
+          newProgress = currentTask.progressBeforeDone !== undefined ? currentTask.progressBeforeDone : 0;
+          updates = {
+            status: newStatus,
+            progress: newProgress,
+            progressBeforeDone: undefined,
+            completedAt: null
+          };
+        }
       } catch (dbError) {
         console.error('❌ Database lookup failed:', dbError);
         await loadTasks();

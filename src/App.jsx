@@ -1,10 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Layout from './components/layout/Layout';
 import { TaskList, TaskForm } from './components/tasks';
 import { useTasks, useTaskStats } from './hooks/useTasks';
 import { useAlert } from './hooks/useAlert';
+import { useProfile } from './hooks/useProfile';
 import Alert from './components/ui/Alert';
 import Statistics from './pages/Statistics';
+import Profile from './pages/Profile';
+import Settings from './pages/Settings';
+import Onboarding from './pages/Onboarding';
+import { setupNotificationScheduler } from './utils/notifications';
 import './index.css';
 
 function App() {
@@ -12,6 +17,7 @@ function App() {
   const [selectedTask, setSelectedTask] = useState(null);
 
   // Hooks
+  const { profile, loading: profileLoading } = useProfile();
   const {
     tasks,
     loading: tasksLoading,
@@ -21,6 +27,14 @@ function App() {
     removeTask,
     toggleTaskComplete
   } = useTasks();
+
+  // Setup notification scheduler
+  useEffect(() => {
+    if (profile.notifications && tasks.length > 0) {
+      const intervalId = setupNotificationScheduler(() => tasks);
+      return () => clearInterval(intervalId);
+    }
+  }, [profile.notifications, tasks]);
 
   const {
     stats,
@@ -94,6 +108,25 @@ function App() {
   const handleToggleComplete = async (taskId) => {
     console.log('🔄 App: handleToggleComplete called with:', taskId, 'Type:', typeof taskId);
     console.log('📊 App: Current tasks in state:', tasks.map(t => ({ id: t.id, title: t.title, status: t.status })));
+
+    // Cari task untuk cek status
+    const task = tasks.find(t => t.id === Number(taskId));
+    if (!task) {
+      await showError('Task tidak ditemukan.');
+      return;
+    }
+
+    // Jika mau mark done, tanya konfirmasi dulu
+    if (task.status !== 'done') {
+      const confirmed = await showConfirm(
+        'Yakin semua pekerjaan sudah selesai?',
+        'Tandai Selesai?'
+      );
+      if (!confirmed) {
+        return; // User cancel, tidak jadi mark done
+      }
+    }
+
     try {
       console.log('🔄 App: Calling toggleTaskComplete...');
       await toggleTaskComplete(taskId);
@@ -101,6 +134,19 @@ function App() {
     } catch (error) {
       console.error('❌ App: Toggle complete error:', error);
       await showError('Gagal mengubah status tugas. Silakan coba lagi.');
+    }
+  };
+
+  const handleTaskUpdate = async (taskId, updates) => {
+    console.log('📝 App: handleTaskUpdate called with:', taskId, updates);
+    try {
+      const result = await editTask(taskId, updates);
+      console.log('✅ App: editTask successful:', result);
+      return result;
+    } catch (error) {
+      console.error('❌ App: Update task error:', error);
+      await showError('Gagal memperbarui progress tugas.');
+      throw error; // Re-throw agar SubtaskManager tahu ada error
     }
   };
 
@@ -135,6 +181,7 @@ function App() {
               onToggleComplete={handleToggleComplete}
               onEditTask={handleEditTask}
               onDeleteTask={handleDeleteTask}
+              onUpdateTask={handleTaskUpdate}
               onAddTask={() => setActiveView('addTask')}
               showStats={false}
             />
@@ -166,6 +213,12 @@ function App() {
 
       case 'stats':
         return <Statistics />;
+
+      case 'profile':
+        return <Profile />;
+
+      case 'settings':
+        return <Settings />;
 
       case 'dashboard':
       default:
@@ -257,6 +310,7 @@ function App() {
                   onToggleComplete={handleToggleComplete}
                   onEditTask={handleEditTask}
                   onDeleteTask={handleDeleteTask}
+                  onUpdateTask={handleTaskUpdate}
                   onAddTask={() => setActiveView('addTask')}
                   showStats={false}
                 />
@@ -289,11 +343,27 @@ function App() {
     }
   };
 
+  // Show onboarding if user hasn't completed it
+  if (profileLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
+        <div className="animate-pulse text-slate-400 text-lg">Memuat...</div>
+      </div>
+    );
+  }
+
+  if (!profile.onboardingCompleted) {
+    return <Onboarding onComplete={() => window.location.reload()} />;
+  }
+
   return (
     <Layout
       activeView={activeView}
       onNavigate={handleNavigation}
       taskCount={tasks.filter(t => t.status !== 'done').length}
+      userName={profile.name}
+      userAvatar={profile.avatar}
+      userProfile={profile}
     >
       {renderContent()}
       <Alert

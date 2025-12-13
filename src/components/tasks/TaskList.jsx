@@ -13,6 +13,7 @@ const TaskList = ({
   onToggleComplete,
   onEditTask,
   onDeleteTask,
+  onUpdateTask,
   onAddTask,
   sortBy = 'createdAt',
   sortOrder = 'desc',
@@ -259,6 +260,7 @@ const TaskList = ({
                     onToggleComplete={onToggleComplete}
                     onEdit={onEditTask}
                     onDelete={onDeleteTask}
+                    onUpdate={onUpdateTask}
                   />
                 ))}
               </div>
@@ -273,6 +275,7 @@ const TaskList = ({
               onToggleComplete={onToggleComplete}
               onEdit={onEditTask}
               onDelete={onDeleteTask}
+              onUpdate={onUpdateTask}
             />
           ))
         )}

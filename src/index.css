@@ -4,7 +4,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Clean Design System - User Friendly & Professional */
+/* Color Palette - Clean & Professional */
 :root {
   /* Blue Primary - Clean & Professional */
   --blue-50: #eff6ff;
@@ -93,6 +93,60 @@
   animation: fadeIn 0.3s ease-out;
 }
 
+/* Theme-aware utility classes */
+@layer utilities {
+  .bg-primary {
+    background: linear-gradient(135deg, var(--gradient-from), var(--gradient-via), var(--gradient-to));
+  }
+
+  .bg-bg-secondary {
+    background-color: var(--bg-secondary);
+  }
+
+  .bg-card-bg {
+    background-color: var(--bg-card);
+    backdrop-filter: blur(12px);
+  }
+
+  .text-primary {
+    color: var(--text-primary);
+  }
+
+  .text-secondary {
+    color: var(--text-secondary);
+  }
+
+  .text-tertiary {
+    color: var(--text-tertiary);
+  }
+
+  .border-border-color {
+    border-color: var(--border-color);
+  }
+
+  .card-style {
+    background-color: var(--bg-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    border-radius: 1rem;
+    padding: 1.5rem;
+  }
+
+  .hover-card {
+    transition: all 0.3s ease;
+  }
+
+  .hover-card:hover {
+    background-color: var(--bg-hover);
+    border-color: var(--border-hover);
+  }
+}
+
+body {
+  background: linear-gradient(135deg, var(--gradient-from), var(--gradient-via), var(--gradient-to));
+  min-height: 100vh;
+  color: var(--text-primary);
+}
 .animate-slide-up {
   animation: slideInUp 0.4s ease-out;
 }

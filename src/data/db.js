@@ -1,5 +1,5 @@
 const DB_NAME = 'WaktuKuDB';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_NAME = 'tasks';
 
 export function openDB() {
@@ -83,6 +83,8 @@ export async function addTask(taskData) {
       progress: taskData.progress || 0,
       priority: taskData.priority || 'medium',
       category: taskData.category || '',
+      subtasks: taskData.subtasks || [],
+      progressBeforeDone: taskData.progressBeforeDone,
       createdAt: taskData.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
